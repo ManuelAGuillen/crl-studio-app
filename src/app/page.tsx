@@ -41,7 +41,7 @@ const formSchema = z.object({
 });
 
 type GenerateResult = {
-  srlCommands: string;
+  crlCommands: string;
   aiExplanation: string;
   userExplanation: string;
   recommendedModel: string;
@@ -95,7 +95,7 @@ export default function Home() {
         description: response.error,
       });
     } else if (response.data) {
-      if (!response.data.srlCommands && !response.data.aiExplanation) {
+      if (!response.data.crlCommands && !response.data.aiExplanation) {
         toast({
           variant: 'destructive',
           title: 'Error',
@@ -103,7 +103,7 @@ export default function Home() {
         });
       } else {
         // We run the filter again on the client to check if we should show a message
-        const originalCommands = response.data.srlCommands.split('\n').filter(c => c.trim() !== '');
+        const originalCommands = response.data.crlCommands.split('\n').filter(c => c.trim() !== '');
         const filteredCommands = originalCommands.filter(cmd => !isRestatement(cmd, values.goal));
         
         if(originalCommands.length > filteredCommands.length) {
@@ -112,20 +112,20 @@ export default function Home() {
         
         setResult({
             ...response.data,
-            srlCommands: filteredCommands.join('\n')
+            crlCommands: filteredCommands.join('\n')
         });
       }
     }
   }
 
-  const copyReadyText = result ? `${result.srlCommands}\n\n${result.aiExplanation}` : '';
+  const copyReadyText = result ? `${result.crlCommands}\n\n${result.aiExplanation}` : '';
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <main className="flex-1 container mx-auto px-4 py-8 md:py-12">
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-headline">
-            SRL Studio
+            CRL Studio
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Transform your communication goals into structured commands for any AI assistant.
@@ -217,7 +217,7 @@ export default function Home() {
                     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                         <Card className="shadow-lg">
                             <CardHeader>
-                            <CardTitle>Your Generated SRL Commands</CardTitle>
+                            <CardTitle>Your Generated CRL Commands</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-6">
                             {filteredMessage && (
@@ -231,7 +231,7 @@ export default function Home() {
                             )}
                             <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto">
                                 <code className="font-code text-sm">
-                                {result.srlCommands}
+                                {result.crlCommands}
                                 </code>
                             </pre>
                             <div>

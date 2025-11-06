@@ -1,9 +1,9 @@
 'use server';
 
 import {
-  generateSrlCommands,
-  GenerateSrlCommandsOutput,
-} from '@/ai/flows/generate-srl-commands';
+  generateCrlCommands,
+  GenerateCrlCommandsOutput,
+} from '@/ai/flows/generate-crl-commands';
 
 // Helper function to filter out commands that are just restatements of the goal
 function isRestatement(command: string, userGoal: string): boolean {
@@ -26,7 +26,7 @@ function isRestatement(command: string, userGoal: string): boolean {
 }
 
 type ActionResult = {
-  data?: GenerateSrlCommandsOutput;
+  data?: GenerateCrlCommandsOutput;
   error?: string;
 };
 
@@ -36,18 +36,18 @@ export async function generateCommandsAction(goal: string): Promise<ActionResult
       return { error: 'Goal cannot be empty.' };
     }
     
-    let result = await generateSrlCommands(goal);
+    let result = await generateCrlCommands(goal);
 
     // Filter the generated commands
-    if (result.srlCommands) {
-      const commandsArray = result.srlCommands.split('\n');
+    if (result.crlCommands) {
+      const commandsArray = result.crlCommands.split('\n');
       const filteredCommands = commandsArray.filter(cmd => !isRestatement(cmd, goal));
-      result.srlCommands = filteredCommands.join('\n');
+      result.crlCommands = filteredCommands.join('\n');
     }
 
     return { data: result };
   } catch (error) {
-    console.error('Error generating SRL commands:', error);
+    console.error('Error generating CRL commands:', error);
     return { error: 'An unexpected error occurred. Please try again later.' };
   }
 }

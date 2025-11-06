@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'SRL Studio',
-  description: 'Generate SRL commands from your goals.',
+  title: 'CRL Studio',
+  description: 'Generate CRL commands from your goals.',
 };
 
 export default function RootLayout({
