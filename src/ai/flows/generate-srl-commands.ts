@@ -11,54 +11,65 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const GenerateSrlCommandsInputSchema = z.string().describe('The user goal for communicating with an AI assistant.');
-export type GenerateSrlCommandsInput = z.infer<typeof GenerateSrlCommandsInputSchema>;
+const GenerateSrlCommandsInputSchema = z
+  .string()
+  .describe('The user goal for communicating with an AI assistant.');
+export type GenerateSrlCommandsInput = z.infer<
+  typeof GenerateSrlCommandsInputSchema
+>;
 
 const GenerateSrlCommandsOutputSchema = z.object({
   srlCommands: z.string().describe('The generated SRL commands.'),
-  explanation: z.string().describe('The explanation of how the commands improve AI communication.'),
+  aiExplanation: z
+    .string()
+    .describe(
+      'The AI-directed explanation of how to interpret the commands.'
+    ),
+  userExplanation: z.string().describe('The user-facing explanation of the commands.'),
 });
-export type GenerateSrlCommandsOutput = z.infer<typeof GenerateSrlCommandsOutputSchema>;
+export type GenerateSrlCommandsOutput = z.infer<
+  typeof GenerateSrlCommandsOutputSchema
+>;
 
-export async function generateSrlCommands(goal: GenerateSrlCommandsInput): Promise<GenerateSrlCommandsOutput> {
+export async function generateSrlCommands(
+  goal: GenerateSrlCommandsInput
+): Promise<GenerateSrlCommandsOutput> {
   return generateSrlCommandsFlow(goal);
 }
 
 const promptTemplate = `You are an SRL command designer.
 
-Your task is to create SRL commands (^A, ^B, ^S, ^O, ^F, ^E, ^U, ^T) that make it easier and faster for a user to achieve their communication goal with an AI assistant.
+Task:
+The user provides a communication goal. Your job is to produce:
+1) 8 SRL commands (choose only from the Freemantaur set: ^A ^B ^S ^O ^F ^E ^U ^T).
+   - Each command must be a single line: ^Tag followed by a short action (no more than ~10 words).
+   - IMPORTANT: Do NOT restate the user's goal as a command. Commands must be actionable steps that help reach the goal.
+2) An AI-directed explanation that tells any chatbot how to interpret and apply the commands. This must follow the exact block title:
+   "# How to interpret these commands (for the AI):"
+   and include short bullets on execution order and purpose (see example below).
+3) A short, user-facing explanation (1-2 lines) of WHY these commands are helpful for the user's goal.
 
-The user’s goal:
-"{{user_goal}}"
-
-IMPORTANT:
-- Do NOT restate or rephrase the goal as a command.
-- DO create commands that help the user **reach** the goal more efficiently.
-- Focus on actions, structure, and clarity that improve the AI's output for that goal.
-- Choose 8 commands that enhance thinking, formatting, or creativity — not the goal itself.
-- Always include a short explanation of *how* these commands support the goal.
-
-Example:
-Goal: “Write better Upwork cover letters to bid on projects.”
-✅ GOOD commands:
-^O Optimize tone and clarity for client engagement  
-^F Format letter in greeting, value pitch, and closing  
-^B Brainstorm relevant experience and results to include  
-^S Summarize the proposal in one impactful paragraph
-
-❌ BAD commands:
-^A Act as an Upwork cover letter writer  ← (This only repeats the goal)
-
-Output format:
+Output format (strict):
 SRL Commands:
-^O ...
-^F ...
-^B ...
-^S ...
+^X ...
+^Y ...
+^Z ...
+... (8 total)
 
-Explanation:
-(1–3 lines about how these commands make communication with AI faster and more effective.)`;
+# How to interpret these commands (for the AI):
+Apply the SRL commands above in order. Do not restate the user's goal.
+Use each command as an instruction to change your behavior or output format:
+- Apply role/tone or transformation tags first (e.g., ^A, ^O).
+- Use brainstorming and content-mapping tags to collect details (^B, ^U).
+- Use formatting and summarization tags last (^F, ^S) to produce final deliverables.
+Always keep outputs concise, relevant to the user's described context, and focused on helping the user reach their stated goal quickly.
 
+User Explanation:
+(1-2 lines explaining why these commands help the user, not the AI.)
+
+User goal:
+"{{user_goal}}"
+`;
 
 const generateSrlCommandsFlow = ai.defineFlow(
   {
@@ -92,17 +103,24 @@ const generateSrlCommandsFlow = ai.defineFlow(
         ],
       },
     });
-    
+
     const outputText = result.text;
 
-    // Extract SRL Commands
-    const srlCommandsMatch = outputText.match(/SRL Commands:\n([\s\S]*?)\n\nExplanation:/);
+    const srlCommandsMatch = outputText.match(
+      /SRL Commands:\n([\s\S]*?)\n\n# How to interpret these commands \(for the AI\):/
+    );
     const srlCommands = srlCommandsMatch ? srlCommandsMatch[1].trim() : '';
 
-    // Extract Explanation
-    const explanationMatch = outputText.match(/Explanation:\n([\s\S]*)/);
-    const explanation = explanationMatch ? explanationMatch[1].trim() : '';
+    const aiExplanationMatch = outputText.match(
+      /# How to interpret these commands \(for the AI\):\n([\s\S]*?)\n\nUser Explanation:/
+    );
+    const aiExplanation = aiExplanationMatch
+      ? `# How to interpret these commands (for the AI):\n${aiExplanationMatch[1].trim()}`
+      : '';
 
-    return { srlCommands, explanation };
+    const userExplanationMatch = outputText.match(/User Explanation:\n([\s\S]*)/);
+    const userExplanation = userExplanationMatch ? userExplanationMatch[1].trim() : '';
+    
+    return {srlCommands, aiExplanation, userExplanation};
   }
 );

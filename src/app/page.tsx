@@ -26,6 +26,8 @@ import { Loader2, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CopyButton } from '@/components/copy-button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
 const formSchema = z.object({
   goal: z
@@ -40,12 +42,14 @@ const formSchema = z.object({
 
 type GenerateResult = {
   srlCommands: string;
-  explanation: string;
+  aiExplanation: string;
+  userExplanation: string;
 };
 
 export default function Home() {
   const [result, setResult] = useState<GenerateResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [filteredMessage, setFilteredMessage] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -55,9 +59,30 @@ export default function Home() {
     },
   });
 
+  // Client-side filter to check for restatements
+  function isRestatement(command: string, userGoal: string): boolean {
+    const normalize = (s: string) => s.toLowerCase().replace(/[^\w\s]/g, '').trim();
+    const cmd = normalize(command);
+    const goal = normalize(userGoal);
+    
+    if (!goal) return false;
+
+    const goalWords = goal.split(/\s+/).filter(w => w.length > 3);
+    if (goalWords.length === 0) return false;
+
+    let matches = 0;
+    for (const w of goalWords) {
+      if (cmd.includes(w)) {
+        matches++;
+      }
+    }
+    return (matches / goalWords.length) > 0.6; // >60% overlap
+  }
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
+    setFilteredMessage(null);
     const response = await generateCommandsAction(values.goal);
     setLoading(false);
 
@@ -68,18 +93,30 @@ export default function Home() {
         description: response.error,
       });
     } else if (response.data) {
-      if (!response.data.srlCommands && !response.data.explanation) {
+      if (!response.data.srlCommands && !response.data.aiExplanation) {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description:
-            'The AI failed to generate a valid response. Please try rephrasing your goal.',
+          description: 'The AI failed to generate a valid response. Please try rephrasing your goal.',
         });
       } else {
-        setResult(response.data);
+        // We run the filter again on the client to check if we should show a message
+        const originalCommands = response.data.srlCommands.split('\n').filter(c => c.trim() !== '');
+        const filteredCommands = originalCommands.filter(cmd => !isRestatement(cmd, values.goal));
+        
+        if(originalCommands.length > filteredCommands.length) {
+            setFilteredMessage("We removed one or more commands that just repeated your goal to ensure they are actionable.");
+        }
+        
+        setResult({
+            ...response.data,
+            srlCommands: filteredCommands.join('\n')
+        });
       }
     }
   }
+
+  const copyReadyText = result ? `${result.srlCommands}\n\n${result.aiExplanation}` : '';
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -155,7 +192,7 @@ export default function Home() {
                     <Skeleton className="h-7 w-3/4" />
                   </CardHeader>
                   <CardContent>
-                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-40 w-full" />
                   </CardContent>
                   <CardFooter>
                     <Skeleton className="h-10 w-44" />
@@ -170,15 +207,24 @@ export default function Home() {
                       <CardTitle>Your Generated SRL Commands</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
+                      {filteredMessage && (
+                        <Alert>
+                           <Terminal className="h-4 w-4" />
+                          <AlertTitle>Heads up!</AlertTitle>
+                          <AlertDescription>
+                            {filteredMessage}
+                          </AlertDescription>
+                        </Alert>
+                      )}
                       <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto">
                         <code className="font-code text-sm">
                           {result.srlCommands}
                         </code>
                       </pre>
                       <div>
-                        <h4 className="font-semibold text-foreground">Explanation</h4>
-                        <p className="mt-2 text-muted-foreground">
-                          {result.explanation}
+                        <h4 className="font-semibold text-foreground">Why these commands help</h4>
+                        <p className="mt-2 text-muted-foreground text-sm">
+                          {result.userExplanation}
                         </p>
                       </div>
                     </CardContent>
@@ -191,14 +237,14 @@ export default function Home() {
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto">
+                      <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto text-wrap">
                         <code className="font-code text-sm">
-                          {result.srlCommands}
+                          {copyReadyText}
                         </code>
                       </pre>
                     </CardContent>
                     <CardFooter>
-                      <CopyButton textToCopy={result.srlCommands} />
+                      <CopyButton textToCopy={copyReadyText} />
                     </CardFooter>
                   </Card>
                 </div>
