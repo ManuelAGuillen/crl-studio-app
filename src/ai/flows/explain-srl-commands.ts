@@ -43,7 +43,7 @@ IMPORTANT:
 - Do NOT restate or rephrase the goal as a command.
 - DO create commands that help the user **reach** the goal more efficiently.
 - Focus on actions, structure, and clarity that improve the AI's output for that goal.
-- Choose 3–5 commands that enhance thinking, formatting, or creativity — not the goal itself.
+- Choose 8 commands that enhance thinking, formatting, or creativity — not the goal itself.
 - Always include a short explanation of *how* these commands support the goal.
 
 Example:
