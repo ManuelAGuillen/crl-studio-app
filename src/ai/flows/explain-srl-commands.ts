@@ -37,7 +37,7 @@ The user will describe their goal when interacting with an AI assistant (like Ch
 
 Your task:
 1. Understand their goal.
-2. Choose up to 8 SRL commands from this set:
+2. Choose 8 SRL commands from this set:
    ^A Act
    ^B Brainstorm
    ^S Summarize
