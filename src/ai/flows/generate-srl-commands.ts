@@ -31,7 +31,7 @@ const prompt = ai.definePrompt({
   prompt: `You are an SRL command designer.\nThe user will describe their goal when interacting with an AI assistant (like ChatGPT, Gemini, Llama, or DeepSeek).\n
 Your task:
 1. Understand their goal.
-2. Choose up to 5 SRL commands from this set:
+2. Choose up to 8 SRL commands from this set:
    ^A Act
    ^B Brainstorm
    ^S Summarize
@@ -83,7 +83,7 @@ const generateSrlCommandsFlow = ai.defineFlow(
       prompt: `You are an SRL command designer.\nThe user will describe their goal when interacting with an AI assistant (like ChatGPT, Gemini, Llama, or DeepSeek).\n
 Your task:
 1. Understand their goal.
-2. Choose up to 5 SRL commands from this set:
+2. Choose up to 8 SRL commands from this set:
    ^A Act
    ^B Brainstorm
    ^S Summarize
