@@ -44,6 +44,8 @@ type GenerateResult = {
   srlCommands: string;
   aiExplanation: string;
   userExplanation: string;
+  recommendedModel: string;
+  reason: string;
 };
 
 export default function Home() {
@@ -198,55 +200,80 @@ export default function Home() {
                     <Skeleton className="h-10 w-44" />
                   </CardFooter>
                 </Card>
+                <div className="lg:col-span-2">
+                    <Card className="shadow-lg mt-8">
+                        <CardHeader>
+                           <Skeleton className="h-7 w-1/2" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-10 w-3/4" />
+                        </CardContent>
+                    </Card>
+                </div>
               </div>
             ) : (
               result && (
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 animate-in fade-in-0 zoom-in-95">
-                  <Card className="shadow-lg">
-                    <CardHeader>
-                      <CardTitle>Your Generated SRL Commands</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      {filteredMessage && (
-                        <Alert>
-                           <Terminal className="h-4 w-4" />
-                          <AlertTitle>Heads up!</AlertTitle>
-                          <AlertDescription>
-                            {filteredMessage}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-                      <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto">
-                        <code className="font-code text-sm">
-                          {result.srlCommands}
-                        </code>
-                      </pre>
-                      <div>
-                        <h4 className="font-semibold text-foreground">Why these commands help</h4>
-                        <p className="mt-2 text-muted-foreground text-sm">
-                          {result.userExplanation}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card className="shadow-lg">
-                    <CardHeader>
-                      <CardTitle>Your Copy-Ready AI Setup</CardTitle>
-                      <CardDescription>
-                        Paste this into any chatbot before your conversation.
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto text-wrap">
-                        <code className="font-code text-sm">
-                          {copyReadyText}
-                        </code>
-                      </pre>
-                    </CardContent>
-                    <CardFooter>
-                      <CopyButton textToCopy={copyReadyText} />
-                    </CardFooter>
-                  </Card>
+                <div className="animate-in fade-in-0 zoom-in-95">
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                        <Card className="shadow-lg">
+                            <CardHeader>
+                            <CardTitle>Your Generated SRL Commands</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                            {filteredMessage && (
+                                <Alert>
+                                <Terminal className="h-4 w-4" />
+                                <AlertTitle>Heads up!</AlertTitle>
+                                <AlertDescription>
+                                    {filteredMessage}
+                                </AlertDescription>
+                                </Alert>
+                            )}
+                            <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto">
+                                <code className="font-code text-sm">
+                                {result.srlCommands}
+                                </code>
+                            </pre>
+                            <div>
+                                <h4 className="font-semibold text-foreground">Why these commands help</h4>
+                                <p className="mt-2 text-muted-foreground text-sm">
+                                {result.userExplanation}
+                                </p>
+                            </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="shadow-lg">
+                            <CardHeader>
+                            <CardTitle>Your Copy-Ready AI Setup</CardTitle>
+                            <CardDescription>
+                                Paste this into any chatbot before your conversation.
+                            </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                            <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto text-wrap">
+                                <code className="font-code text-sm">
+                                {copyReadyText}
+                                </code>
+                            </pre>
+                            </CardContent>
+                            <CardFooter>
+                            <CopyButton textToCopy={copyReadyText} />
+                            </CardFooter>
+                        </Card>
+                    </div>
+
+                    {result.recommendedModel && result.reason && (
+                         <Card className="shadow-lg mt-8 lg:col-span-2">
+                            <CardHeader>
+                                <CardTitle>Recommended Chatbot for Your Goal</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-foreground">
+                                    <span className="font-bold">{result.recommendedModel}</span> &mdash; {result.reason}
+                                </p>
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
               )
             )}

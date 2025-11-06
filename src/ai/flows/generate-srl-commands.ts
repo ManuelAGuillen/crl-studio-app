@@ -26,6 +26,8 @@ const GenerateSrlCommandsOutputSchema = z.object({
       'The AI-directed explanation of how to interpret the commands.'
     ),
   userExplanation: z.string().describe('The user-facing explanation of the commands.'),
+  recommendedModel: z.string().describe('The recommended AI model for the goal.'),
+  reason: z.string().describe('The reason for the model recommendation.'),
 });
 export type GenerateSrlCommandsOutput = z.infer<
   typeof GenerateSrlCommandsOutputSchema
@@ -48,6 +50,7 @@ The user provides a communication goal. Your job is to produce:
    "# How to interpret these commands (for the AI):"
    and include short bullets on execution order and purpose (see example below).
 3) A short, user-facing explanation (1-2 lines) of WHY these commands are helpful for the user's goal.
+4) A recommendation for which AI chatbot is best suited for the goal.
 
 Output format (strict):
 SRL Commands:
@@ -66,6 +69,23 @@ Always keep outputs concise, relevant to the user's described context, and focus
 
 User Explanation:
 (1-2 lines explaining why these commands help the user, not the AI.)
+
+Now, based only on the goal and the type of task, choose which AI chatbot or model 
+from the list below would be best suited to achieve this goal efficiently. 
+Do NOT favor Gemini or any other model; decide strictly on capability match.
+
+Available models:
+ChatGPT, Microsoft Copilot, Google Gemini, Mistral, Llama, Claude, Grok, DeepSeek
+
+Rules:
+- Recommend exactly ONE.
+- Include a short justification (1–2 sentences).
+- If several are equally good, choose the one that offers the most accessible tools for general users.
+- Keep the tone neutral and professional.
+
+Output format:
+Recommended Model: <model name>
+Reason: <short reason>
 
 User goal:
 "{{user_goal}}"
@@ -118,9 +138,15 @@ const generateSrlCommandsFlow = ai.defineFlow(
       ? `# How to interpret these commands (for the AI):\n${aiExplanationMatch[1].trim()}`
       : '';
 
-    const userExplanationMatch = outputText.match(/User Explanation:\n([\s\S]*)/);
+    const userExplanationMatch = outputText.match(/User Explanation:\n([\s\S]*?)\n\nRecommended Model:/);
     const userExplanation = userExplanationMatch ? userExplanationMatch[1].trim() : '';
     
-    return {srlCommands, aiExplanation, userExplanation};
+    const recommendedModelMatch = outputText.match(/Recommended Model: ([\s\S]*?)\nReason:/);
+    const recommendedModel = recommendedModelMatch ? recommendedModelMatch[1].trim() : '';
+    
+    const reasonMatch = outputText.match(/Reason: ([\s\S]*)/);
+    const reason = reasonMatch ? reasonMatch[1].trim() : '';
+    
+    return {srlCommands, aiExplanation, userExplanation, recommendedModel, reason};
   }
 );
