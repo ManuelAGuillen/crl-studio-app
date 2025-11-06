@@ -24,53 +24,41 @@ export async function generateSrlCommands(goal: GenerateSrlCommandsInput): Promi
   return generateSrlCommandsFlow(goal);
 }
 
-const prompt = ai.definePrompt({
-  name: 'generateSrlCommandsPrompt',
-  input: {schema: GenerateSrlCommandsInputSchema},
-  output: {schema: GenerateSrlCommandsOutputSchema},
-  prompt: `You are an SRL command designer.\nThe user will describe their goal when interacting with an AI assistant (like ChatGPT, Gemini, Llama, or DeepSeek).\n
-Your task:
-1. Understand their goal.
-2. Choose 8 SRL commands from this set:
-   ^A Act
-   ^B Brainstorm
-   ^S Summarize
-   ^O Optimize
-   ^F Format
-   ^E Explain
-   ^U Use Case
-   ^T Template
-3. Write each command on its own line, using the SRL syntax (^Command plus short description).
-4. After listing the commands, include a brief human-readable explanation of how these commands will improve AI communication.\n
+const promptTemplate = `You are an SRL command designer.
+
+Your task is to create SRL commands (^A, ^B, ^S, ^O, ^F, ^E, ^U, ^T) that make it easier and faster for a user to achieve their communication goal with an AI assistant.
+
+The user’s goal:
+"{{user_goal}}"
+
+IMPORTANT:
+- Do NOT restate or rephrase the goal as a command.
+- DO create commands that help the user **reach** the goal more efficiently.
+- Focus on actions, structure, and clarity that improve the AI's output for that goal.
+- Choose 3–5 commands that enhance thinking, formatting, or creativity — not the goal itself.
+- Always include a short explanation of *how* these commands support the goal.
+
+Example:
+Goal: “Write better Upwork cover letters to bid on projects.”
+✅ GOOD commands:
+^O Optimize tone and clarity for client engagement  
+^F Format letter in greeting, value pitch, and closing  
+^B Brainstorm relevant experience and results to include  
+^S Summarize the proposal in one impactful paragraph
+
+❌ BAD commands:
+^A Act as an Upwork cover letter writer  ← (This only repeats the goal)
+
 Output format:
 SRL Commands:
-^A ...
 ^O ...
 ^F ...
+^B ...
+^S ...
 
 Explanation:
-(2–3 lines on how these commands help the user communicate more effectively.)\n\nUser Goal: {{{$input}}}`, // Changed to use {{$input}} to pass string directly
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_MEDIUM_AND_ABOVE',
-      },
-      {
-        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-        threshold: 'BLOCK_LOW_AND_ABOVE',
-      },
-    ],
-  },
-});
+(1–3 lines about how these commands make communication with AI faster and more effective.)`;
+
 
 const generateSrlCommandsFlow = ai.defineFlow(
   {
@@ -78,40 +66,43 @@ const generateSrlCommandsFlow = ai.defineFlow(
     inputSchema: GenerateSrlCommandsInputSchema,
     outputSchema: GenerateSrlCommandsOutputSchema,
   },
-  async input => {
-    const result = await ai.generate({
-      prompt: `You are an SRL command designer.\nThe user will describe their goal when interacting with an AI assistant (like ChatGPT, Gemini, Llama, or DeepSeek).\n
-Your task:
-1. Understand their goal.
-2. Choose 8 SRL commands from this set:
-   ^A Act
-   ^B Brainstorm
-   ^S Summarize
-   ^O Optimize
-   ^F Format
-   ^E Explain
-   ^U Use Case
-   ^T Template
-3. Write each command on its own line, using the SRL syntax (^Command plus short description).
-4. After listing the commands, include a brief human-readable explanation of how these commands will improve AI communication.\n
-Output format:
-SRL Commands:
-^A ...
-^O ...
-^F ...
+  async (goal: string) => {
+    const prompt = promptTemplate.replace('{{user_goal}}', goal);
 
-Explanation:
-(2–3 lines on how these commands help the user communicate more effectively.)\n\nUser Goal: ${input}`,
-    })
+    const result = await ai.generate({
+      prompt: prompt,
+      config: {
+        safetySettings: [
+          {
+            category: 'HARM_CATEGORY_HATE_SPEECH',
+            threshold: 'BLOCK_ONLY_HIGH',
+          },
+          {
+            category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+            threshold: 'BLOCK_NONE',
+          },
+          {
+            category: 'HARM_CATEGORY_HARASSMENT',
+            threshold: 'BLOCK_MEDIUM_AND_ABOVE',
+          },
+          {
+            category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+            threshold: 'BLOCK_LOW_AND_ABOVE',
+          },
+        ],
+      },
+    });
+    
     const outputText = result.text;
 
-    const srlCommandsMatch = outputText.match(/SRL Commands:\n(.*)\n/s);
-    const explanationMatch = outputText.match(/Explanation:\n(.*)/s);
-
+    // Extract SRL Commands
+    const srlCommandsMatch = outputText.match(/SRL Commands:\n([\s\S]*?)\n\nExplanation:/);
     const srlCommands = srlCommandsMatch ? srlCommandsMatch[1].trim() : '';
+
+    // Extract Explanation
+    const explanationMatch = outputText.match(/Explanation:\n([\s\S]*)/);
     const explanation = explanationMatch ? explanationMatch[1].trim() : '';
 
-
-    return {srlCommands: srlCommands, explanation: explanation};
+    return { srlCommands, explanation };
   }
 );
