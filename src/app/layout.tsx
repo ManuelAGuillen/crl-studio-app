@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'GoalSpeak',
-  description: 'Generate CRL commands from your goals.',
+  title: 'CRL Studio',
+  description: 'Generate commands for your AI assistant with CRL Studio.',
 };
 
 export default function RootLayout({

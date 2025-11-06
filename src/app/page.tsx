@@ -124,7 +124,7 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background">
       <main className="flex-1 container mx-auto px-4 py-8 md:py-12">
         <div className="text-center mb-10 max-w-4xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4 font-headline">GoalSpeak</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4 font-headline">CRL Studio</h1>
           <p className="text-lg text-muted-foreground">
             Save <span className="text-primary font-semibold">50%</span> of your time while chatting with your AI chatbot.<br />
             Increase <span className="text-primary font-semibold">efficiency</span>, <span className="text-primary font-semibold">speed</span> and <span className="text-primary font-semibold">ease</span> in AI communication towards your goals.<br />
