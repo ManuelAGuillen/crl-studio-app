@@ -86,7 +86,7 @@ export default function Home() {
       <main className="flex-1 container mx-auto px-4 py-8 md:py-12">
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-headline">
-            SRL Freemantaur
+            SRL Studio
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Transform your communication goals into structured commands for any AI assistant.
