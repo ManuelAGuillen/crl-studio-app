@@ -266,7 +266,7 @@ export default function Home() {
                          <Card className="shadow-lg mt-8 lg:col-span-2">
                             <CardHeader>
                                 <CardTitle>Recommended Chatbot for Your Goal</CardTitle>
-                            </Header>
+                            </CardHeader>
                             <CardContent>
                                 <p className="text-foreground">
                                     <span className="font-bold">{result.recommendedModel}</span> &mdash; {result.reason}
