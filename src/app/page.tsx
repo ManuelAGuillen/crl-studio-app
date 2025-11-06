@@ -123,12 +123,12 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <main className="flex-1 container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-headline">
-            CRL Studio
-          </h1>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Transform your communication goals into structured commands for any AI assistant.
+        <div className="text-center mb-10 max-w-4xl mx-auto">
+          <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4 font-headline">GoalSpeak</h1>
+          <p className="text-lg text-muted-foreground">
+            Save <span className="text-primary font-semibold">50%</span> of your time while chatting with your AI chatbot.<br />
+            Increase <span className="text-primary font-semibold">efficiency</span>, <span className="text-primary font-semibold">speed</span> and <span className="text-primary font-semibold">ease</span> in AI communication towards your goals.<br />
+            Generate a new set of <span className="text-primary font-semibold">commands</span> for every conversation goal — and make your AI work smarter for you.
           </p>
         </div>
 
@@ -266,7 +266,7 @@ export default function Home() {
                          <Card className="shadow-lg mt-8 lg:col-span-2">
                             <CardHeader>
                                 <CardTitle>Recommended Chatbot for Your Goal</CardTitle>
-                            </CardHeader>
+                            </Header>
                             <CardContent>
                                 <p className="text-foreground">
                                     <span className="font-bold">{result.recommendedModel}</span> &mdash; {result.reason}

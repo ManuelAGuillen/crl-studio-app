@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'CRL Studio',
+  title: 'GoalSpeak',
   description: 'Generate CRL commands from your goals.',
 };
 
