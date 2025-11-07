@@ -64,7 +64,7 @@ export default function Home() {
   });
 
   // Client-side filter to check for restatements
-  function isRestatement(command: string, userGoal: string): boolean {
+  const isRestatement = (command: string, userGoal: string): boolean => {
     const normalize = (s: string) => s.toLowerCase().replace(/[^\w\s]/g, '').trim();
     const cmd = normalize(command);
     const goal = normalize(userGoal);
@@ -83,7 +83,7 @@ export default function Home() {
     return (matches / goalWords.length) > 0.6; // >60% overlap
   }
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
     setResult(null);
     setFilteredMessage(null);
