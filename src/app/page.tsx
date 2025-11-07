@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CopyButton } from '@/components/copy-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+import { PrintCommandsButton } from '@/components/print-commands-button';
 
 const formSchema = z.object({
   goal: z
@@ -241,6 +242,12 @@ export default function Home() {
                                 </p>
                             </div>
                             </CardContent>
+                             <CardFooter>
+                                <PrintCommandsButton 
+                                    crlCommands={result.crlCommands} 
+                                    userExplanation={result.userExplanation} 
+                                />
+                            </CardFooter>
                         </Card>
                         <Card className="shadow-lg">
                             <CardHeader>
@@ -248,7 +255,7 @@ export default function Home() {
                             <CardDescription>
                                 Paste this into any chatbot before your conversation.
                             </CardDescription>
-                            </CardHeader>
+                            </Header>
                             <CardContent>
                             <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto text-wrap">
                                 <code className="font-code text-sm">
