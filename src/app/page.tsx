@@ -23,12 +23,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, Terminal } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CopyButton } from '@/components/copy-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
 import { PrintCommandsButton } from '@/components/print-commands-button';
 
 const formSchema = z.object({
@@ -63,7 +62,6 @@ export default function Home() {
     },
   });
 
-  // Client-side filter to check for restatements
   const isRestatement = (command: string, userGoal: string): boolean => {
     const normalize = (s: string) => s.toLowerCase().replace(/[^\w\s]/g, '').trim();
     const cmd = normalize(command);
@@ -80,13 +78,14 @@ export default function Home() {
         matches++;
       }
     }
-    return (matches / goalWords.length) > 0.6; // >60% overlap
+    return (matches / goalWords.length) > 0.6;
   }
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
     setResult(null);
     setFilteredMessage(null);
+    
     const response = await generateCommandsAction(values.goal);
     setLoading(false);
 
@@ -104,7 +103,6 @@ export default function Home() {
           description: 'The AI failed to generate a valid response. Please try rephrasing your goal.',
         });
       } else {
-        // We run the filter again on the client to check if we should show a message
         const originalCommands = response.data.crlCommands.split('\n').filter(c => c.trim() !== '');
         const filteredCommands = originalCommands.filter(cmd => !isRestatement(cmd, values.goal));
         
@@ -118,7 +116,7 @@ export default function Home() {
         });
       }
     }
-  }
+  };
 
   const copyReadyText = result ? `${result.crlCommands}\n\n${result.aiExplanation}` : '';
 
@@ -256,7 +254,7 @@ export default function Home() {
                             <CardDescription>
                                 Paste this into any chatbot before your conversation.
                             </CardDescription>
-                            </Header>
+                            </CardHeader>
                             <CardContent>
                             <pre className="bg-muted p-4 rounded-md text-muted-foreground overflow-x-auto text-wrap">
                                 <code className="font-code text-sm">
@@ -274,7 +272,7 @@ export default function Home() {
                          <Card className="shadow-lg mt-8 lg:col-span-2">
                             <CardHeader>
                                 <CardTitle>Recommended Chatbot for Your Goal</CardTitle>
-                            </Header>
+                            </CardHeader>
                             <CardContent>
                                 <p className="text-foreground">
                                     <span className="font-bold">{result.recommendedModel}</span> &mdash; {result.reason}
